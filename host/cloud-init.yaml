@@ -1,0 +1,114 @@
+#cloud-config
+# Ubuntu 24.04, fresh hosts only. Prepare placeholders using host/README.md.
+ssh_pwauth: false
+disable_root: true
+package_update: true
+packages:
+  - ca-certificates
+  - curl
+  - e2fsprogs
+  - iptables-persistent
+  - unattended-upgrades
+write_files:
+  - path: /etc/default/netbird-host
+    permissions: '0600'
+    content: |
+      ROLE=REPLACE_ROLE
+      DATA_DEVICE=REPLACE_DATA_DEVICE
+  - path: /etc/ssh/sshd_config.d/00-netbird-key-only.conf
+    permissions: '0600'
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+  - path: /etc/apt/apt.conf.d/20auto-upgrades
+    permissions: '0644'
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+  - path: /etc/iptables/rules.v4
+    defer: true # Write after package installation saves its defaults.
+    permissions: '0600'
+    encoding: b64
+    content: REPLACE_RULES_BASE64
+  - path: /usr/local/sbin/netbird-storage
+    permissions: '0700'
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      source /etc/default/netbird-host
+      case "$ROLE" in
+        vm1)
+          # Use LABEL=netbird-data for existing storage, or an explicit blank device.
+          DEV=''
+          for i in $(seq 1 120); do
+            if [[ "$DATA_DEVICE" == LABEL=* ]]; then
+              DEV=$(findfs "$DATA_DEVICE" 2>/dev/null || true)
+            else
+              DEV="$DATA_DEVICE"
+            fi
+            [ -b "$DEV" ] && break
+            sleep 5
+          done
+          [ -b "$DEV" ] || { echo 'Data volume unavailable; refusing Docker startup' >&2; exit 1; }
+          # Only an explicit device with no signature may be formatted.
+          PROBE=0
+          blkid -p "$DEV" >/dev/null 2>&1 || PROBE=$?
+          if [ "$PROBE" -ne 0 ]; then
+            [ "$PROBE" -eq 2 ] && [[ "$DATA_DEVICE" != LABEL=* ]] || exit 1
+            SIGNATURES=$(wipefs --noheadings --output TYPE "$DEV")
+            [ -z "$SIGNATURES" ] || exit 1
+            mkfs.ext4 -L netbird-data "$DEV"
+          fi
+          [ "$(blkid -s TYPE -o value "$DEV")" = ext4 ] || exit 1
+          DATA_UUID=$(blkid -s UUID -o value "$DEV")
+          [ -n "$DATA_UUID" ] || exit 1
+          mkdir -p /data
+          grep -q "^UUID=$DATA_UUID /data " /etc/fstab || echo "UUID=$DATA_UUID /data ext4 defaults,noatime 0 2" >> /etc/fstab
+          mountpoint -q /data || mount /data
+          [ "$(findmnt -n -o UUID --target /data)" = "$DATA_UUID" ] || exit 1
+          install -d -m 0700 /data/netbird /data/netbird/server /data/netbird/traefik /data/netbird/relay
+          ;;
+        vm2) install -d -m 0700 /var/lib/netbird-relay ;;
+        *) echo 'Set ROLE to vm1 or vm2' >&2; exit 1 ;;
+      esac
+      install -d -m 0700 /opt/netbird
+  - path: /etc/systemd/system/docker.service.d/netbird.conf
+    permissions: '0644'
+    content: |
+      [Unit]
+      Requires=netfilter-persistent.service
+      After=netfilter-persistent.service
+      [Service]
+      ExecStartPre=/usr/local/sbin/netbird-storage
+  - path: /usr/local/sbin/netbird-bootstrap
+    permissions: '0700'
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      source /etc/default/netbird-host
+      case "$ROLE" in vm1|vm2) ;; *) echo 'Replace ROLE before use' >&2; exit 1 ;; esac
+      [[ "$DATA_DEVICE" != REPLACE_* ]] || { echo 'Replace DATA_DEVICE before use' >&2; exit 1; }
+      export DEBIAN_FRONTEND=noninteractive
+      # Package installation must not start Docker before storage and the firewall.
+      systemctl mask docker.service docker.socket
+      install -m 0755 -d /etc/apt/keyrings
+      curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+      chmod a+r /etc/apt/keyrings/docker.asc
+      echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable" > /etc/apt/sources.list.d/docker.list
+      apt-get update
+      apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+      if [ "$ROLE" = vm1 ]; then
+        printf '[Unit]\nRequiresMountsFor=/data\n' > /etc/systemd/system/docker.service.d/data.conf
+      fi
+      /usr/local/sbin/netbird-storage
+      systemctl daemon-reload
+      # Fresh host only: never restore over live Docker or NetBird chains.
+      systemctl enable netfilter-persistent.service
+      systemctl restart netfilter-persistent.service
+      /usr/sbin/sshd -t
+      systemctl restart ssh.service
+      systemctl unmask docker.service docker.socket
+      systemctl enable --now docker.service
+runcmd:
+  - [/usr/local/sbin/netbird-bootstrap]

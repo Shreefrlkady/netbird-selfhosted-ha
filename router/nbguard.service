@@ -1,0 +1,15 @@
+[Unit]
+Description=NetBird routing peer forward guard (nft table inet nbguard)
+DefaultDependencies=no
+Before=network-pre.target netbird.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/netbird-router/nbguard.nft
+ExecReload=/usr/sbin/nft -f /etc/netbird-router/nbguard.nft
+ExecStop=/usr/sbin/nft delete table inet nbguard
+
+[Install]
+WantedBy=multi-user.target

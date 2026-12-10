@@ -1,0 +1,40 @@
+#!/usr/sbin/nft -f
+# PRIVATE_10_CIDR is rendered by router.py; this file is a template.
+# Guard for the NetBird routing peer on VM2.
+#
+# Why prerouting and not forward: NetBird 0.82 inserts "iifname wt0 accept" at the top of
+# EVERY other nft chain hooked on forward/input (client/firewall/nftables/chains_linux.go
+# isExternalChain: only firewalld and the iptables tables are skipped), and also puts
+# "-I FORWARD -i wt0 -j ACCEPT" into iptables. A forward-hook guard is therefore bypassed.
+# A filter chain on the prerouting hook is not touched by NetBird, and a drop in any base
+# chain is final. Priority filter (0) runs after dstnat, so DNAT'ed local traffic stays local.
+#
+# Re-loadable: the empty declaration + delete make "nft -f" idempotent.
+table inet nbguard {}
+delete table inet nbguard
+
+table inet nbguard {
+	# Private ranges that VPN users may reach via VM2 (NetBird policies narrow this further).
+	set allow4 {
+		type ipv4_addr
+		flags interval
+		# RFC1918 example only: replace with your approved routed networks.
+		elements = { 10.10.0.0/16 }
+	}
+
+	chain prerouting {
+		type filter hook prerouting priority filter; policy accept;
+		iifname != "wt0" accept
+		# Block metadata and IPv6 before local/established exceptions.
+		ip daddr 169.254.0.0/16 counter drop
+		meta nfproto ipv6 counter drop
+		ct state established,related accept
+		# Traffic to VM2 itself (NetBird DNS forwarder, peer traffic): filtered by INPUT + NetBird ACLs.
+		fib daddr type local accept
+		ip daddr @allow4 accept
+		# Every other non-public destination is dropped.
+		ip daddr { 0.0.0.0/8, ${PRIVATE_10_CIDR}, 100.64.0.0/10, 127.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, 240.0.0.0/4 } counter drop
+		# Public internet: allows explicitly assigned domain routes or exit-node policies.
+		accept
+	}
+}

@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200" font-family="DejaVu Sans, Noto Sans, sans-serif">
+  <defs>
+    <radialGradient id="g1" cx="90%" cy="-10%" r="70%">
+      <stop offset="0%" stop-color="#ff6b2c" stop-opacity="0.18"/>
+      <stop offset="62%" stop-color="#ff6b2c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="-10%" cy="110%" r="65%">
+      <stop offset="0%" stop-color="#4c8dff" stop-opacity="0.14"/>
+      <stop offset="62%" stop-color="#4c8dff" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arO" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" refX="8" refY="6" orient="auto">
+      <path d="M0,0 L11,6 L0,12 z" fill="#ff6b2c"/>
+    </marker>
+    <marker id="arB" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" refX="8" refY="6" orient="auto">
+      <path d="M0,0 L11,6 L0,12 z" fill="#4c8dff"/>
+    </marker>
+    <marker id="arG" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" refX="8" refY="6" orient="auto">
+      <path d="M0,0 L11,6 L0,12 z" fill="#34d399"/>
+    </marker>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+      <path d="M0,0 L9,5 L0,10 z" fill="#5a7090"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="1200" fill="#0b1220"/>
+  <rect width="1200" height="1200" fill="url(#g1)"/>
+  <rect width="1200" height="1200" fill="url(#g2)"/>
+
+  <!-- header -->
+  <text x="70" y="96" fill="#ff6b2c" font-family="DejaVu Sans Mono, monospace" font-size="17" letter-spacing="3">SELF-HOSTED TEAM VPN</text>
+  <line x1="350" y1="90" x2="1130" y2="90" stroke="#ff6b2c" stroke-opacity="0.35"/>
+  <text x="70" y="168" fill="#f1f5f9" font-size="60" font-weight="bold">A VPN that gets past DPI.</text>
+  <text x="70" y="212" fill="#8fa3bf" font-size="24">Self-hosted NetBird (WireGuard) on two small cloud VMs.</text>
+
+  <!-- ===== architecture ===== -->
+  <!-- users -->
+  <rect x="70" y="262" width="230" height="300" rx="12" fill="#111c33" stroke="#2a3d63"/>
+  <text x="96" y="296" fill="#7aa2ff" font-family="DejaVu Sans Mono, monospace" font-size="14" letter-spacing="2">THE TEAM</text>
+  <text x="96" y="338" fill="#f1f5f9" font-size="28" font-weight="bold">Laptops</text>
+  <text x="96" y="372" fill="#f1f5f9" font-size="28" font-weight="bold">&amp; phones</text>
+  <text x="96" y="412" fill="#8fa3bf" font-size="17">on home ISPs</text>
+  <text x="96" y="436" fill="#8fa3bf" font-size="17">and 4G</text>
+  <rect x="96" y="470" width="178" height="62" rx="8" fill="#0f1a2e" stroke="#2a3d63"/>
+  <text x="185" y="496" fill="#c7d2e2" font-size="15" text-anchor="middle">SSO login</text>
+  <text x="185" y="518" fill="#8fa3bf" font-size="14" text-anchor="middle">+ admin approval</text>
+
+  <!-- DPI wall -->
+  <line x1="322" y1="276" x2="322" y2="566" stroke="#f87171" stroke-width="3" stroke-dasharray="4 8"/>
+  <rect x="276" y="230" width="92" height="28" rx="14" fill="#2a1316" stroke="#f87171" stroke-opacity="0.6"/>
+  <text x="322" y="249" fill="#f87171" font-family="DejaVu Sans Mono, monospace" font-size="14" text-anchor="middle">ISP DPI</text>
+
+  <!-- transports -->
+  <line x1="306" y1="330" x2="560" y2="330" stroke="#34d399" stroke-width="3" marker-end="url(#arG)"/>
+  <text x="448" y="318" fill="#34d399" font-size="15" text-anchor="middle" font-weight="bold">direct P2P WireGuard</text>
+  <text x="448" y="352" fill="#6b8f80" font-size="13" text-anchor="middle">when hole punching works</text>
+
+  <line x1="306" y1="412" x2="560" y2="412" stroke="#ff6b2c" stroke-width="3" stroke-dasharray="12 7" marker-end="url(#arO)"/>
+  <text x="448" y="400" fill="#ff8a55" font-size="15" text-anchor="middle" font-weight="bold">relay over QUIC</text>
+  <text x="448" y="434" fill="#8f7766" font-size="13" text-anchor="middle">UDP 443</text>
+
+  <line x1="306" y1="494" x2="560" y2="494" stroke="#4c8dff" stroke-width="3" stroke-dasharray="3 6" marker-end="url(#arB)"/>
+  <text x="448" y="482" fill="#7aa2ff" font-size="15" text-anchor="middle" font-weight="bold">relay over WebSocket</text>
+  <text x="448" y="516" fill="#6f7f99" font-size="13" text-anchor="middle">TCP 443, last resort</text>
+
+  <!-- cloud -->
+  <rect x="572" y="250" width="320" height="320" rx="14" fill="#1b130f" stroke="#7a3a1c" stroke-opacity="0.8"/>
+  <text x="596" y="280" fill="#ff6b2c" font-family="DejaVu Sans Mono, monospace" font-size="14" letter-spacing="2">ANY CLOUD · 2 ZONES</text>
+
+  <rect x="594" y="298" width="276" height="122" rx="10" fill="#2a1a12" stroke="#ff6b2c" stroke-opacity="0.55"/>
+  <text x="614" y="328" fill="#f1f5f9" font-size="21" font-weight="bold">VM 1 · control</text>
+  <text x="614" y="356" fill="#c7d2e2" font-size="15">management · signal</text>
+  <text x="614" y="378" fill="#c7d2e2" font-size="15">dashboard · relay 1</text>
+  <text x="614" y="402" fill="#8f7766" font-size="13">Traefik, SNI passthrough</text>
+
+  <rect x="594" y="432" width="276" height="122" rx="10" fill="#2a1a12" stroke="#ff6b2c" stroke-opacity="0.55"/>
+  <text x="614" y="462" fill="#f1f5f9" font-size="21" font-weight="bold">VM 2 · data</text>
+  <text x="614" y="490" fill="#c7d2e2" font-size="15">relay 2 · routing peer</text>
+  <text x="614" y="512" fill="#c7d2e2" font-size="15">exit node, 1 static IP</text>
+  <text x="614" y="536" fill="#8f7766" font-size="13">clients fail over between relays</text>
+
+  <!-- networks -->
+  <line x1="872" y1="493" x2="928" y2="493" stroke="#5a7090" stroke-width="2.5" marker-end="url(#ar)"/>
+  <rect x="938" y="250" width="192" height="320" rx="12" fill="#111c33" stroke="#2a3d63"/>
+  <text x="958" y="280" fill="#7aa2ff" font-family="DejaVu Sans Mono, monospace" font-size="14" letter-spacing="2">REACHES</text>
+  <rect x="956" y="298" width="156" height="50" rx="8" fill="#0f1a2e" stroke="#2a3d63"/>
+  <text x="1034" y="329" fill="#e2e8f0" font-size="17" text-anchor="middle">dev networks</text>
+  <rect x="956" y="358" width="156" height="50" rx="8" fill="#0f1a2e" stroke="#2a3d63"/>
+  <text x="1034" y="389" fill="#e2e8f0" font-size="17" text-anchor="middle">prod networks</text>
+  <rect x="956" y="418" width="156" height="50" rx="8" fill="#0f1a2e" stroke="#2a3d63"/>
+  <text x="1034" y="449" fill="#e2e8f0" font-size="17" text-anchor="middle">tooling</text>
+  <rect x="956" y="478" width="156" height="72" rx="8" fill="#0f1a2e" stroke="#2a3d63"/>
+  <text x="1034" y="508" fill="#e2e8f0" font-size="17" text-anchor="middle">internet</text>
+  <text x="1034" y="530" fill="#8fa3bf" font-size="13" text-anchor="middle">allowlisted IP</text>
+
+  <!-- ===== stats ===== -->
+  <g text-anchor="middle">
+    <rect x="70" y="610" width="250" height="110" rx="10" fill="#111a2e" stroke="#1f2c47"/>
+    <text x="195" y="666" fill="#f1f5f9" font-size="44" font-weight="bold">2 VMs</text>
+    <text x="195" y="700" fill="#8fa3bf" font-size="17">1 vCPU · 4 GB each</text>
+    <rect x="340" y="610" width="250" height="110" rx="10" fill="#111a2e" stroke="#1f2c47"/>
+    <text x="465" y="666" fill="#f1f5f9" font-size="44" font-weight="bold">3 paths</text>
+    <text x="465" y="700" fill="#8fa3bf" font-size="17">P2P · QUIC · WebSocket</text>
+    <rect x="610" y="610" width="250" height="110" rx="10" fill="#111a2e" stroke="#1f2c47"/>
+    <text x="735" y="666" fill="#f1f5f9" font-size="44" font-weight="bold">2 relays</text>
+    <text x="735" y="700" fill="#8fa3bf" font-size="17">free edition, auto failover</text>
+    <rect x="880" y="610" width="250" height="110" rx="10" fill="#111a2e" stroke="#1f2c47"/>
+    <text x="1005" y="666" fill="#f1f5f9" font-size="44" font-weight="bold">0</text>
+    <text x="1005" y="700" fill="#8fa3bf" font-size="17">"all-to-all" rules</text>
+  </g>
+
+  <!-- ===== guardrails ===== -->
+  <text x="70" y="784" fill="#6b7f9e" font-family="DejaVu Sans Mono, monospace" font-size="16" letter-spacing="3">GUARDRAILS ON THE ROUTING PEER</text>
+  <g font-family="DejaVu Sans Mono, monospace" font-size="16" text-anchor="middle">
+    <rect x="70" y="806" width="520" height="54" rx="8" fill="#2a1316" stroke="#f87171" stroke-opacity="0.5"/>
+    <text x="330" y="839" fill="#fca5a5">drop cloud metadata 169.254.0.0/16</text>
+    <rect x="610" y="806" width="520" height="54" rx="8" fill="#16233a" stroke="#2a3d63"/>
+    <text x="870" y="839" fill="#e2e8f0">allowlist routed ranges, drop the rest</text>
+    <rect x="70" y="874" width="520" height="54" rx="8" fill="#16233a" stroke="#2a3d63"/>
+    <text x="330" y="907" fill="#e2e8f0">group policies: devs → dev, narrow ports</text>
+    <rect x="610" y="874" width="520" height="54" rx="8" fill="#16233a" stroke="#2a3d63"/>
+    <text x="870" y="907" fill="#e2e8f0">one-use setup keys, secrets in Vault</text>
+  </g>
+
+  <!-- ===== timeline ===== -->
+  <text x="70" y="984" fill="#6b7f9e" font-family="DejaVu Sans Mono, monospace" font-size="16" letter-spacing="3">POC → PROD</text>
+  <g font-family="DejaVu Sans Mono, monospace" font-size="15" text-anchor="middle">
+    <rect x="70" y="1002" width="200" height="46" rx="8" fill="#16233a" stroke="#2a3d63"/><text x="170" y="1031" fill="#e2e8f0">test VM vs DPI</text>
+    <line x1="270" y1="1025" x2="290" y2="1025" stroke="#5a7090" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="298" y="1002" width="200" height="46" rx="8" fill="#16233a" stroke="#2a3d63"/><text x="398" y="1031" fill="#e2e8f0">2 VMs as code</text>
+    <line x1="498" y1="1025" x2="518" y2="1025" stroke="#5a7090" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="526" y="1002" width="200" height="46" rx="8" fill="#16233a" stroke="#2a3d63"/><text x="626" y="1031" fill="#e2e8f0">SSO + approval</text>
+    <line x1="726" y1="1025" x2="746" y2="1025" stroke="#5a7090" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="754" y="1002" width="200" height="46" rx="8" fill="#16233a" stroke="#2a3d63"/><text x="854" y="1031" fill="#e2e8f0">routing + exit</text>
+    <line x1="954" y1="1025" x2="974" y2="1025" stroke="#5a7090" stroke-width="2" marker-end="url(#ar)"/>
+    <rect x="982" y="1002" width="148" height="46" rx="8" fill="#13261f" stroke="#34d399" stroke-opacity="0.6"/><text x="1056" y="1031" fill="#34d399">probes</text>
+  </g>
+
+  <!-- footer -->
+  <line x1="70" y1="1080" x2="1130" y2="1080" stroke="#1f2c47" stroke-width="2"/>
+  <text x="70" y="1130" fill="#f1f5f9" font-size="34" font-weight="bold">Don't run the VPN on the cluster it's meant to fix.</text>
+  <text x="70" y="1170" fill="#6f84a3" font-size="20">Test from the real ISP. Remove POC flags. Measure latency, not only Mbit/s.</text>
+</svg>

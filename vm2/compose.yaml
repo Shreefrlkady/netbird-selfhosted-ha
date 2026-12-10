@@ -1,0 +1,27 @@
+name: netbird-prod
+services:
+  relay:
+    image: netbirdio/relay:0.82.0
+    restart: unless-stopped
+    ports:
+      - '443:443/tcp'
+      - '443:443/udp'
+      - '3478:3478/udp'
+    env_file:
+      - ./relay.env
+    environment:
+      NB_LISTEN_ADDRESS: ':443'
+      NB_EXPOSED_ADDRESS: rels://${RELAY2_DOMAIN:-relay2.example.com}:443
+      NB_LETSENCRYPT_DOMAINS: ${RELAY2_DOMAIN:-relay2.example.com}
+      NB_LETSENCRYPT_DATA_DIR: /data/letsencrypt
+      NB_LETSENCRYPT_EMAIL: ${ACME_EMAIL:-admin@example.com}
+      NB_ENABLE_STUN: 'true'
+      NB_STUN_PORTS: '3478'
+      NB_LOG_LEVEL: info
+    volumes:
+      - /var/lib/netbird-relay:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: '20m'
+        max-file: '3'
